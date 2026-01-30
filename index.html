@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ধূমকেতু - RDS Educational Platform</title>
+    
+    <!-- External Dependencies -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+  
+    <!-- Application Styles & Scripts -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Authentication Screen -->
+    <div id="authScreen">
+        <div class="auth-container">
+            <div class="auth-card glassmorphism">
+                <div class="brand-header text-center mb-6">
+                    <i class="fas fa-meteor brand-icon"></i>
+                    <h1 class="brand-title">ধূমকেতু</h1>
+                    <p class="brand-subtitle">RDS Educational Platform</p>
+                </div>
+                
+                <!-- Login Form -->
+                <div id="loginForm" class="auth-form">
+                    <div class="input-group">
+                        <input type="tel" id="loginMobile" placeholder="মোবাইল নম্বর" value="01700000000">
+                    </div>
+                    <div class="input-group">
+                        <input type="password" id="loginPass" placeholder="পাসওয়ার্ড" value="1234">
+                        <i class="fas fa-eye pass-toggle" onclick="Auth.togglePassword('loginPass', this)"></i>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="rememberMe">
+                        <label for="rememberMe">আমাকে মনে রাখুন</label>
+                    </div>
+                    <button class="btn btn-primary btn-lg" onclick="Auth.handleLogin()">লগইন করুন</button>
+                    <div class="auth-links">
+                        <span class="auth-link" onclick="Auth.toggleForm('reg')">নতুন অ্যাকাউন্ট তৈরি করুন</span>
+                        <span class="auth-link admin-link" onclick="Auth.toggleForm('admin')">অ্যাডমিন এক্সেস</span>
+                    </div>
+                </div>
+                
+                <!-- Admin Login Form -->
+                <div id="adminForm" class="auth-form hidden">
+                    <h3 class="form-title">অ্যাডমিন লগইন</h3>
+                    <input type="text" id="adminUser" placeholder="অ্যাডমিন আইডি" value="admin">
+                    <div class="input-group">
+                        <input type="password" id="adminPassInput" placeholder="পাসওয়ার্ড" value="1234">
+                        <i class="fas fa-eye pass-toggle" onclick="Auth.togglePassword('adminPassInput', this)"></i>
+                    </div>
+                    <button class="btn btn-danger btn-lg" onclick="Auth.handleAdminLogin()">অ্যাডমিন প্যানেল</button>
+                    <div class="text-center mt-3">
+                        <span class="auth-link" onclick="Auth.toggleForm('login')">ব্যবহারকারী লগইনে ফিরে যান</span>
+                    </div>
+                </div>
+                
+                <!-- Registration Form -->
+                <div id="regForm" class="auth-form hidden">
+                    <h3 class="form-title">নতুন অ্যাকাউন্ট তৈরি করুন</h3>
+                    <input type="text" id="regName" placeholder="পূর্ণ নাম">
+                    <select id="regClass">
+                        <option value="Class 6">Class 6</option>
+                        <option value="Class 7">Class 7</option>
+                        <option value="Class 8">Class 8</option>
+                        <option value="Class 9">Class 9</option>
+                        <option value="Class 10" selected>Class 10</option>
+                        <option value="SSC">SSC</option>
+                        <option value="HSC">HSC</option>
+                    </select>
+                    <input type="tel" id="regMob" placeholder="মোবাইল নম্বর">
+                    <input type="password" id="regPass" placeholder="পাসওয়ার্ড">
+                    <button class="btn btn-success btn-lg" onclick="Auth.handleRegister()">রেজিস্টার করুন</button>
+                    <div class="text-center mt-3">
+                        <span class="auth-link" onclick="Auth.toggleForm('login')">ইতিমধ্যে অ্যাকাউন্ট আছে?</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="app" class="hidden">
+        <!-- Top Navigation Bar -->
+        <nav class="navbar glassmorphism">
+            <div class="nav-brand">
+                <i class="fas fa-book-reader"></i>
+                <span id="headerTitle">হোম</span>
+            </div>
+            <div class="nav-user">
+                <div class="user-info">
+                    <div class="user-name" id="navName">User</div>
+                    <div class="user-balance" id="navBal">৳0</div>
+                </div>
+                <img src="" id="navAvatar" class="user-avatar" onerror="this.src='https://via.placeholder.com/40'">
+                <i class="fas fa-power-off logout-btn" onclick="App.logoutConfirm()" title="লগআউট"></i>
+            </div>
+        </nav>
+
+        <!-- Announcement Marquee -->
+        <div class="announcement-bar">
+            <div class="marquee-content" id="marqueeText">
+                <i class="fas fa-bullhorn"></i> 
+                <span>লোডিং নোটিশ...</span>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Home View -->
+            <div id="view-home" class="view">
+                <!-- Featured Cards -->
+                <div class="featured-cards">
+                    <a href="https://rds5545.blogspot.com/?m=1" target="_blank" class="featured-card blog-card">
+                        <div class="featured-icon">
+                            <i class="fas fa-comet"></i>
+                        </div>
+                        <div class="featured-content">
+                            <h3 class="featured-title">হ্যালির ধূমকেতু</h3>
+                            <p class="featured-subtitle">অফিসিয়াল ব্লগ ও নিয়মিত আপডেট</p>
+                        </div>
+                        <i class="fas fa-chevron-right featured-arrow"></i>
+                    </a>
+
+                    <div class="featured-card library-card">
+                        <div class="featured-content">
+                            <h3 class="featured-title">RDS লাইব্রেরি</h3>
+                            <p class="featured-subtitle">প্রিমিয়াম স্টাডি রিসোর্স সংগ্রহ</p>
+                        </div>
+                        <a href="https://mahamuds5545-afk.github.io/RDS_Libary/" target="_blank" class="btn btn-outline">
+                            ভিজিট করুন <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- News Feed Section -->
+                <section class="section">
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <i class="fas fa-rss"></i>
+                            সর্বশেষ নিউজফিড
+                        </h2>
+                    </div>
+
+                    <!-- Category Filters -->
+                    <div class="filter-container">
+                        <div class="filter-scroll" id="postFilterContainer">
+                            <button class="filter-btn active" onclick="Posts.filterPosts('All', this)">সব</button>
+                        </div>
+                    </div>
+
+                    <!-- Posts Container -->
+                    <div id="postsContainer" class="posts-grid"></div>
+                </section>
+            </div>
+
+            <!-- Exam View -->
+            <div id="view-exam" class="view hidden">
+                <section class="section">
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <i class="fas fa-clipboard-check"></i>
+                            এক্সাম ও পরীক্ষা
+                        </h2>
+                        <p class="section-subtitle">মক টেস্ট, কুইজ এবং প্রতিযোগিতামূলক পরীক্ষা</p>
+                    </div>
+                    <div id="examList" class="exams-grid"></div>
+                </section>
+            </div>
+
+            <!-- Library View -->
+            <div id="view-library" class="view hidden">
+                <section class="section">
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <i class="fas fa-book"></i>
+                            ডিজিটাল লাইব্রেরি
+                        </h2>
+                        <p class="section-subtitle">পিডিএফ, ভিডিও এবং স্টাডি মেটেরিয়াল</p>
+                    </div>
+
+                    <div class="library-featured">
+                        <div class="library-card-main">
+                            <div class="library-icon">
+                                <i class="fas fa-globe"></i>
+                            </div>
+                            <div class="library-content">
+                                <h3>RDS Main Library</h3>
+                                <p>অফিসিয়াল স্টাডি রিসোর্স পোর্টাল</p>
+                            </div>
+                            <a href="https://mahamuds5545-afk.github.io/RDS_Libary/" target="_blank" class="btn btn-primary">
+                                ওপেন করুন
+                            </a>
+                        </div>
+                    </div>
+
+                    <h3 class="section-subtitle">সমস্ত রিসোর্স</h3>
+                    <div id="libList" class="resources-grid"></div>
+                </section>
+            </div>
+
+            <!-- Wallet View -->
+            <div id="view-wallet" class="view hidden">
+                <section class="section">
+                    <!-- Balance Overview -->
+                    <div class="wallet-overview glassmorphism">
+                        <div class="wallet-header">
+                            <h3 class="wallet-title">ব্যক্তিগত ওয়ালেট</h3>
+                            <div class="wallet-balance" id="walletBigBal">৳0</div>
+                        </div>
+                        <p class="wallet-subtitle">বর্তমান ব্যালেন্স</p>
+                        
+                        <div class="wallet-actions">
+                            <button class="btn btn-primary" onclick="Modal.show('deposit')">
+                                <i class="fas fa-plus"></i>
+                                জমা করুন
+                            </button>
+                            <button class="btn btn-outline" onclick="Modal.show('withdraw')">
+                                <i class="fas fa-arrow-down"></i>
+                                উত্তোলন করুন
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Transaction History -->
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <i class="fas fa-history"></i>
+                            লেনদেন ইতিহাস
+                        </h3>
+                    </div>
+                    <div id="txHistory" class="transactions-list"></div>
+                </section>
+            </div>
+
+            <!-- Profile View -->
+            <div id="view-profile" class="view hidden">
+                <section class="section">
+                    <!-- Profile Overview -->
+                    <div class="profile-card glassmorphism">
+                        <div class="profile-header">
+                            <img id="profileAvatar" src="" class="profile-avatar" onerror="this.src='https://via.placeholder.com/100'">
+                            <div class="profile-info">
+                                <h2 id="profileName" class="profile-name">User</h2>
+                                <p id="profileMobile" class="profile-mobile">017XXXXXXXX</p>
+                                <span class="profile-class-badge" id="profileClass">Class 10</span>
+                            </div>
+                        </div>
+
+                        <!-- Edit Profile Button -->
+                        <button class="btn btn-outline btn-block" onclick="Profile.toggleEditSection()">
+                            <i class="fas fa-edit"></i>
+                            প্রোফাইল এডিট করুন
+                        </button>
+
+                        <!-- Edit Form (Hidden by Default) -->
+                        <div id="editSection" class="edit-form hidden">
+                            <div class="form-group">
+                                <label>নাম পরিবর্তন করুন</label>
+                                <input type="text" id="editName" placeholder="নতুন নাম লিখুন">
+                            </div>
+                            <div class="form-group">
+                                <label>পাসওয়ার্ড পরিবর্তন করুন</label>
+                                <input type="text" id="editPass" placeholder="নতুন পাসওয়ার্ড">
+                            </div>
+                            <div class="form-group">
+                                <label>প্রোফাইল ছবি আপলোড করুন</label>
+                                <input type="file" id="editPicFile" accept="image/*" class="file-input">
+                            </div>
+                            <button class="btn btn-primary btn-block" id="btnUpdateProfile" onclick="Profile.updateProfile()">
+                                পরিবর্তনগুলি সংরক্ষণ করুন
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Admin Support Section -->
+                    <div class="support-card glassmorphism">
+                        <div class="support-header">
+                            <h3 class="support-title">
+                                <i class="fas fa-envelope"></i>
+                                অ্যাডমিন সাপোর্ট
+                            </h3>
+                            <p class="support-subtitle">কোনো সমস্যা বা প্রশ্ন থাকলে জানান</p>
+                        </div>
+                        
+                        <div class="support-input">
+                            <input type="text" id="userMsgInput" placeholder="আপনার সমস্যা বা প্রশ্ন লিখুন...">
+                            <button class="btn btn-primary" onclick="Messages.sendUserMessage()">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                        
+                        <div id="userMsgList" class="messages-list"></div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Admin View -->
+            <div id="view-admin" class="view hidden">
+                <section class="section">
+                    <!-- Admin Quick Access -->
+                    <div class="admin-quick-access glassmorphism">
+                        <div class="quick-access-header">
+                            <h3>অ্যাডমিন কন্ট্রোল প্যানেল</h3>
+                            <span class="admin-badge">System Admin</span>
+                        </div>
+                        <a href="https://mahamuds5545-afk.github.io/RDS_Libary/admin" target="_blank" class="btn btn-outline btn-block">
+                            <i class="fas fa-external-link-alt"></i>
+                            এক্সটার্নাল অ্যাডমিন প্যানেল
+                        </a>
+                    </div>
+
+                    <!-- Admin Navigation Tabs -->
+                    <div class="admin-tabs">
+                        <button class="admin-tab active" onclick="Admin.switchTab('users')">
+                            <i class="fas fa-users"></i>
+                            শিক্ষার্থীবৃন্দ
+                        </button>
+                        <button class="admin-tab" onclick="Admin.switchTab('pay')">
+                            <i class="fas fa-money-bill-wave"></i>
+                            লেনদেন
+                        </button>
+                        <button class="admin-tab" onclick="Admin.switchTab('msg')">
+                            <i class="fas fa-comments"></i>
+                            বার্তা
+                        </button>
+                        <button class="admin-tab" onclick="Admin.switchTab('exam')">
+                            <i class="fas fa-clipboard-list"></i>
+                            পরীক্ষা
+                        </button>
+                        <button class="admin-tab" onclick="Admin.switchTab('post')">
+                            <i class="fas fa-newspaper"></i>
+                            পোস্ট
+                        </button>
+                        <button class="admin-tab" onclick="Admin.switchTab('lib')">
+                            <i class="fas fa-book"></i>
+                            লাইব্রেরি
+                        </button>
+                        <button class="admin-tab" onclick="Admin.switchTab('set')">
+                            <i class="fas fa-cog"></i>
+                            সেটিংস
+                        </button>
+                    </div>
+
+                    <!-- Admin Sections -->
+                    <div id="adm-users" class="admin-section">
+                        <!-- Users Section Content -->
+                    </div>
+
+                    <div id="adm-pay" class="admin-section hidden">
+                        <!-- Payment Section Content -->
+                    </div>
+
+                    <div id="adm-msg" class="admin-section hidden">
+                        <!-- Messages Section Content -->
+                    </div>
+
+                    <div id="adm-exam" class="admin-section hidden">
+                        <!-- Exam Section Content -->
+                    </div>
+
+                    <div id="adm-post" class="admin-section hidden">
+                        <!-- Post Section Content -->
+                    </div>
+
+                    <div id="adm-lib" class="admin-section hidden">
+                        <!-- Library Section Content -->
+                    </div>
+
+                    <div id="adm-set" class="admin-section hidden">
+                        <!-- Settings Section Content -->
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav glassmorphism">
+            <button class="nav-btn active" onclick="Navigation.switchView('home', this)">
+                <i class="fas fa-home"></i>
+                <span>হোম</span>
+            </button>
+            <button class="nav-btn" onclick="Navigation.switchView('exam', this)">
+                <i class="fas fa-clipboard-check"></i>
+                <span>এক্সাম</span>
+            </button>
+            <button class="nav-btn" onclick="Navigation.switchView('library', this)">
+                <i class="fas fa-book"></i>
+                <span>লাইব্রেরি</span>
+            </button>
+            <button class="nav-btn" onclick="Navigation.switchView('wallet', this)">
+                <i class="fas fa-wallet"></i>
+                <span>ওয়ালেট</span>
+            </button>
+            <button class="nav-btn" onclick="Navigation.switchView('profile', this)">
+                <i class="fas fa-user-circle"></i>
+                <span>প্রোফাইল</span>
+            </button>
+            <button class="nav-btn hidden" id="navAdminBtn" onclick="Navigation.switchView('admin', this)">
+                <i class="fas fa-shield-alt"></i>
+                <span>অ্যাডমিন</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Modals Container -->
+    <div id="modals-container"></div>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js" defer></script>
+<script src="app.js" defer></script>
+
+    <!-- Application Script -->
+    
+</body>
+</html>
